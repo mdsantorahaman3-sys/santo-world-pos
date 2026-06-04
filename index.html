@@ -1,1 +1,87 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Santo World POS</title>
+  <style>
+    body { font-family: Arial; background:#f4f4f4; padding:20px; }
+    h1 { text-align:center; }
+    .box { background:white; padding:15px; margin:10px 0; border-radius:10px; }
+    input, button { padding:10px; margin:5px; }
+    button { cursor:pointer; }
+  </style>
+</head>
+
+<body>
+
+<h1>🍰 Santo World POS</h1>
+
+<div class="box">
+  <h3>Add Product</h3>
+  <input id="pname" placeholder="Product Name">
+  <input id="pprice" type="number" placeholder="Price">
+  <button onclick="addProduct()">Add</button>
+</div>
+
+<div class="box">
+  <h3>Sell Product</h3>
+  <select id="productList"></select>
+  <input id="qty" type="number" placeholder="Qty">
+  <button onclick="sellProduct()">Sell</button>
+</div>
+
+<div class="box">
+  <h3>Sales</h3>
+  <div id="sales"></div>
+</div>
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [];
+let sales = JSON.parse(localStorage.getItem("sales")) || [];
+
+function save(){
+  localStorage.setItem("products", JSON.stringify(products));
+  localStorage.setItem("sales", JSON.stringify(sales));
+  load();
+}
+
+function addProduct(){
+  let name = document.getElementById("pname").value;
+  let price = document.getElementById("pprice").value;
+
+  products.push({name, price});
+  save();
+}
+
+function load(){
+  let list = document.getElementById("productList");
+  list.innerHTML = "";
+
+  products.forEach((p, i)=>{
+    list.innerHTML += `<option value="${i}">${p.name} - ${p.price}</option>`;
+  });
+
+  let s = document.getElementById("sales");
+  s.innerHTML = "";
+
+  sales.forEach(x=>{
+    s.innerHTML += `<p>${x.name} x ${x.qty} = ${x.total}</p>`;
+  });
+}
+
+function sellProduct(){
+  let i = document.getElementById("productList").value;
+  let qty = document.getElementById("qty").value;
+
+  let p = products[i];
+  let total = p.price * qty;
+
+  sales.push({name:p.name, qty, total});
+  save();
+}
+
+load();
+</script>
+
+</body>
+</html>
